@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AWS Student Builder Group – KARE Member Recruitment Portal">
+  <title>AWS Student Builder Group – KARE Recruitment Portal</title>
+  <style>
+    /* ========== CSS VARIABLES & RESET ========== */
+    :root {
+      --aws-dark: #232F3E;
+      --aws-orange: #FF9900;
+      --aws-orange-hover: #EC7211;
+      --white: #FFFFFF;
+      --light-gray: #F2F3F3;
+      --mid-gray: #D5DBDB;
+      --text-dark: #16191F;
+      --text-muted: #545B64;
+      --error: #D13212;
+      --success: #1D8102;
+      --glass-bg: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.25);
+      --shadow-sm: 0 2px 8px rgba(35, 47, 62, 0.08);
+      --shadow-md: 0 8px 24px rgba(35, 47, 62, 0.12);
+      --shadow-lg: 0 16px 48px rgba(35, 47, 62, 0.18);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --header-h: 72px;
+      --font-stack: "Amazon Ember", Tahoma, Verdana, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-stack);
+      color: var(--text-dark);
+      background: var(--light-gray);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; height: auto; display: block; }
+
+    a { color: var(--aws-orange); text-decoration: none; transition: color var(--transition); }
+    a:hover, a:focus { color: var(--aws-orange-hover); }
+
+    :focus-visible {
+      outline: 3px solid var(--aws-orange);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    /* ========== HEADER ========== */
+    .site-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      height: var(--header-h);
+      background: var(--aws-dark);
+      box-shadow: var(--shadow-md);
+      transition: box-shadow var(--transition);
+    }
+
+    .header-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0 1.5rem;
+      height: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 1rem;
+    }
+
+    .header-brand {
+      display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 0; text-decoration: none; color: inherit;
+    }
+
+    .header-logo { height: 44px; width: auto; object-fit: contain; flex-shrink: 0; }
+
+    .header-titles { text-align: left; min-width: 0; }
+    .header-titles h1 {
+      font-size: clamp(0.85rem, 2vw, 1.05rem); font-weight: 700; color: var(--white);
+      line-height: 1.3; letter-spacing: 0.02em; text-align: left;
+    }
+    .header-titles p {
+      font-size: clamp(0.65rem, 1.5vw, 0.82rem); color: var(--mid-gray); margin-top: 2px; text-align: left;
+    }
+
+    .header-center { display: none; }
+
+    .main-nav {
+      position: fixed; top: var(--header-h); left: 0; right: 0; z-index: 999;
+      background: rgba(35, 47, 62, 0.97); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0 1.5rem;
+      display: flex; justify-content: center; gap: 0.25rem; flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-block; padding: 0.85rem 1.25rem;
+      color: var(--white); font-weight: 600; font-size: 0.9rem;
+      border-bottom: 3px solid transparent; transition: all var(--transition);
+    }
+    .nav-link:hover, .nav-link:focus, .nav-link.active {
+      color: var(--aws-orange); border-bottom-color: var(--aws-orange);
+    }
+
+    .nav-toggle {
+      display: none; background: none; border: none; cursor: pointer;
+      padding: 0.5rem; color: var(--white); margin-left: auto; flex-shrink: 0;
+    }
+    .nav-toggle span {
+      display: block; width: 24px; height: 2px; background: var(--white);
+      margin: 5px 0; transition: var(--transition);
+    }
+
+    /* ========== MAIN CONTENT OFFSET ========== */
+    main { padding-top: calc(var(--header-h) + 49px); }
+
+    section { scroll-margin-top: calc(var(--header-h) + 60px); }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 0 1.5rem; }
+    .container-wide { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* ========== WELCOME / HERO ========== */
+    .hero {
+      position: relative; min-height: 420px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--aws-dark) url('assets/banner.jpg') center/cover no-repeat;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(35,47,62,0.92) 0%, rgba(35,47,62,0.75) 100%);
+    }
+    .hero-content {
+      position: relative; z-index: 1; text-align: center; padding: 3rem 1.5rem;
+      animation: fadeInUp 0.8s ease-out;
+    }
+    .hero-content h2 {
+      font-size: clamp(1.75rem, 5vw, 2.75rem); font-weight: 800;
+      color: var(--white); margin-bottom: 0.75rem; letter-spacing: -0.02em;
+    }
+    .hero-content p {
+      font-size: clamp(1rem, 2.5vw, 1.35rem); color: var(--mid-gray);
+      margin-bottom: 2rem; font-weight: 400;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== BUTTONS ========== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.85rem 2rem; font-family: inherit; font-size: 1rem; font-weight: 700;
+      border: none; border-radius: var(--radius-sm); cursor: pointer;
+      transition: all var(--transition); text-decoration: none; line-height: 1.2;
+    }
+    .btn-primary {
+      background: var(--aws-orange); color: var(--aws-dark);
+      box-shadow: 0 4px 14px rgba(255, 153, 0, 0.35);
+    }
+    .btn-primary:hover, .btn-primary:focus {
+      background: var(--aws-orange-hover); color: var(--white);
+      transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 153, 0, 0.45);
+    }
+    .btn-secondary {
+      background: transparent; color: var(--white);
+      border: 2px solid var(--white);
+    }
+    .btn-secondary:hover, .btn-secondary:focus {
+      background: var(--white); color: var(--aws-dark);
+    }
+    .btn-outline {
+      background: transparent; color: var(--aws-dark);
+      border: 2px solid var(--aws-dark);
+    }
+    .btn-outline:hover, .btn-outline:focus {
+      background: var(--aws-dark); color: var(--white);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    /* ========== SECTION STYLING ========== */
+    .section-block { padding: 4rem 0; }
+    .section-block.alt { background: var(--white); }
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800;
+      color: var(--aws-dark); margin-bottom: 0.5rem; text-align: center;
+    }
+    .section-subtitle {
+      text-align: center; color: var(--text-muted); margin-bottom: 2.5rem;
+      max-width: 640px; margin-left: auto; margin-right: auto;
+    }
+
+    /* ========== GLASS CARD ========== */
+    .glass-card {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--shadow-md); padding: 2rem;
+      border: 1px solid rgba(35, 47, 62, 0.06);
+      transition: box-shadow var(--transition);
+    }
+    .glass-card:hover { box-shadow: var(--shadow-lg); }
+
+    /* ========== GUIDELINES & CONTACT ========== */
+    .info-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;
+    }
+    .info-card {
+      background: var(--white); border-radius: var(--radius); padding: 1.75rem;
+      box-shadow: var(--shadow-sm); border-left: 4px solid var(--aws-orange);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .info-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .info-card h3 { color: var(--aws-dark); font-size: 1.1rem; margin-bottom: 0.75rem; }
+    .info-card p, .info-card li { color: var(--text-muted); font-size: 0.95rem; }
+    .info-card ul { padding-left: 1.25rem; margin-top: 0.5rem; }
+
+    .contact-list { list-style: none; padding: 0; }
+    .contact-list li { padding: 0.5rem 0; display: flex; align-items: center; gap: 0.75rem; }
+
+    /* ========== WIZARD ========== */
+    .wizard-wrapper { max-width: 800px; margin: 0 auto; }
+
+    .progress-bar-container {
+      background: var(--mid-gray); border-radius: 999px; height: 8px;
+      margin-bottom: 2rem; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--aws-orange), var(--aws-orange-hover));
+      border-radius: 999px; transition: width 0.5s ease;
+      width: 20%;
+    }
+
+    .step-indicators {
+      display: flex; justify-content: space-between; margin-bottom: 2rem;
+      flex-wrap: wrap; gap: 0.5rem;
+    }
+    .step-indicator {
+      flex: 1; min-width: 80px; text-align: center; font-size: 0.75rem;
+      color: var(--text-muted); font-weight: 600; position: relative;
+    }
+    .step-indicator.active { color: var(--aws-orange); }
+    .step-indicator.completed { color: var(--success); }
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--mid-gray); color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 0.35rem; font-size: 0.8rem; font-weight: 700;
+      transition: all var(--transition);
+    }
+    .step-indicator.active .step-dot {
+      background: var(--aws-orange); color: var(--aws-dark);
+      box-shadow: 0 0 0 4px rgba(255, 153, 0, 0.25);
+    }
+    .step-indicator.completed .step-dot { background: var(--success); color: var(--white); }
+
+    .wizard-step { display: none; animation: stepFade 0.4s ease; }
+    .wizard-step.active { display: block; }
+
+    @keyframes stepFade {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .wizard-nav {
+      display: flex; justify-content: space-between; margin-top: 2rem; gap: 1rem;
+    }
+
+    /* ========== FORM ELEMENTS ========== */
+    .form-group { margin-bottom: 1.25rem; }
+
+    .form-label {
+      display: block; font-weight: 600; color: var(--aws-dark);
+      margin-bottom: 0.4rem; font-size: 0.9rem;
+    }
+    .required::after { content: ' *'; color: var(--error); }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 0.75rem 1rem;
+      font-family: inherit; font-size: 1rem;
+      border: 2px solid var(--mid-gray); border-radius: var(--radius-sm);
+      background: var(--white); color: var(--text-dark);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--aws-orange);
+      box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.2);
+      outline: none;
+    }
+    .form-input.error, .form-select.error, .form-textarea.error { border-color: var(--error); }
+    .form-input.success { border-color: var(--success); }
+
+    .form-textarea { min-height: 120px; resize: vertical; }
+
+    .error-msg {
+      color: var(--error); font-size: 0.8rem; margin-top: 0.35rem;
+      display: none; font-weight: 500;
+    }
+    .error-msg.visible { display: block; }
+
+    .char-counter {
+      text-align: right; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;
+    }
+    .char-counter.warning { color: var(--aws-orange); }
+    .char-counter.error { color: var(--error); }
+
+    .input-group { display: flex; align-items: stretch; }
+    .input-prefix {
+      display: flex; align-items: center; padding: 0 1rem;
+      background: var(--light-gray); border: 2px solid var(--mid-gray);
+      border-right: none; border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+      font-weight: 600; color: var(--aws-dark); white-space: nowrap;
+      user-select: none;
+    }
+    .input-group .form-input {
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0; flex: 1;
+    }
+    .input-group .form-input.has-suffix {
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+      border-right: none;
+    }
+    .input-suffix {
+      display: flex; align-items: center; padding: 0 1rem;
+      background: var(--aws-dark); color: var(--white);
+      border: 2px solid var(--aws-dark);
+      border-left: none; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-weight: 600; white-space: nowrap; user-select: none;
+    }
+    .input-group .input-prefix.locked {
+      background: var(--aws-dark); color: var(--white); border-color: var(--aws-dark);
+    }
+
+    .file-upload-wrapper {
+      border: 2px dashed var(--mid-gray); border-radius: var(--radius-sm);
+      padding: 1.5rem; text-align: center; cursor: pointer;
+      transition: all var(--transition); background: var(--light-gray);
+    }
+    .file-upload-wrapper:hover, .file-upload-wrapper.dragover {
+      border-color: var(--aws-orange); background: rgba(255, 153, 0, 0.05);
+    }
+    .file-upload-wrapper.error { border-color: var(--error); }
+    .file-name { margin-top: 0.5rem; font-size: 0.85rem; color: var(--success); font-weight: 600; }
+
+    .form-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+
+    /* ========== ROLE CARDS ========== */
+    .role-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;
+    }
+    .role-card {
+      position: relative; padding: 1.5rem 1rem; text-align: center;
+      background: var(--white); border: 2px solid var(--mid-gray);
+      border-radius: var(--radius); cursor: pointer;
+      transition: all var(--transition);
+    }
+    .role-card:hover {
+      border-color: var(--aws-orange); transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .role-card.selected {
+      border-color: var(--aws-orange); background: rgba(255, 153, 0, 0.08);
+      box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.2);
+    }
+    .role-card:focus { outline: none; }
+    .role-card:focus-visible { outline: 3px solid var(--aws-orange); outline-offset: 2px; }
+    .role-icon {
+      width: 48px; height: 48px; margin: 0 auto 0.75rem;
+      background: var(--aws-dark); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--aws-orange); font-weight: 800; font-size: 0.85rem;
+    }
+    .role-card.selected .role-icon { background: var(--aws-orange); color: var(--aws-dark); }
+    .role-card h4 { font-size: 0.95rem; color: var(--aws-dark); margin-bottom: 0.25rem; }
+    .role-card p { font-size: 0.8rem; color: var(--text-muted); }
+    .role-check {
+      position: absolute; top: 8px; right: 8px; width: 22px; height: 22px;
+      border-radius: 50%; background: var(--aws-orange); color: var(--aws-dark);
+      display: none; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800;
+    }
+    .role-card.selected .role-check { display: flex; }
+
+    /* ========== REVIEW PAGE ========== */
+    .review-section { margin-bottom: 1.5rem; }
+    .review-section h4 {
+      font-size: 1rem; color: var(--aws-orange); margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem; border-bottom: 2px solid var(--light-gray);
+    }
+    .review-row {
+      display: flex; padding: 0.5rem 0; border-bottom: 1px solid var(--light-gray);
+      font-size: 0.9rem;
+    }
+    .review-label { font-weight: 600; color: var(--aws-dark); min-width: 180px; flex-shrink: 0; }
+    .review-value { color: var(--text-muted); word-break: break-word; }
+    .review-question { margin-bottom: 1rem; }
+    .review-question strong { display: block; color: var(--aws-dark); margin-bottom: 0.25rem; font-size: 0.9rem; }
+    .review-question p { color: var(--text-muted); font-size: 0.85rem; white-space: pre-wrap; }
+
+    /* ========== MODAL ========== */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(35, 47, 62, 0.7);
+      backdrop-filter: blur(4px); z-index: 2000;
+      display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: var(--white); border-radius: var(--radius);
+      padding: 2rem; max-width: 480px; width: 100%;
+      box-shadow: var(--shadow-lg); animation: modalSlide 0.3s ease;
+    }
+    @keyframes modalSlide {
+      from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal h3 { color: var(--aws-dark); margin-bottom: 1rem; font-size: 1.25rem; }
+    .modal p { color: var(--text-muted); margin-bottom: 1.5rem; }
+    .modal-actions { display: flex; gap: 1rem; justify-content: flex-end; }
+
+    /* ========== SUCCESS PAGE ========== */
+    .success-card { text-align: center; padding: 3rem 2rem; }
+    .checkmark-circle {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: var(--success); margin: 0 auto 1.5rem;
+      display: flex; align-items: center; justify-content: center;
+      animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes scaleIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .checkmark-circle svg {
+      width: 40px; height: 40px; stroke: var(--white); stroke-width: 3;
+      fill: none; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .checkmark-path {
+      stroke-dasharray: 48; stroke-dashoffset: 48;
+      animation: drawCheck 0.6s 0.3s ease forwards;
+    }
+    @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+    .success-card h3 { font-size: 1.5rem; color: var(--aws-dark); margin-bottom: 1rem; }
+    .success-detail {
+      background: var(--light-gray); border-radius: var(--radius-sm);
+      padding: 1.25rem; margin: 1.5rem 0; text-align: left;
+    }
+    .success-detail p { margin: 0.35rem 0; font-size: 0.95rem; }
+    .success-detail strong { color: var(--aws-dark); }
+    .success-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+
+    /* ========== FOOTER ========== */
+    .site-footer {
+      background: var(--aws-dark) url('assets/footer-bg.jpg') center/cover no-repeat;
+      color: var(--white); position: relative; margin-top: 4rem;
+    }
+    .site-footer::before {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(35, 47, 62, 0.94);
+    }
+    .footer-inner {
+      position: relative; z-index: 1; max-width: 1280px; margin: 0 auto;
+      padding: 3rem 1.5rem 1.5rem;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem; margin-bottom: 2rem;
+    }
+    .footer-col h4 {
+      color: var(--aws-orange); font-size: 1rem; margin-bottom: 1rem;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 0.5rem; }
+    .footer-col a { color: var(--mid-gray); font-size: 0.9rem; }
+    .footer-col a:hover { color: var(--aws-orange); }
+
+    .social-icons { display: flex; gap: 0.75rem; }
+    .social-icon {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,0.1); display: flex;
+      align-items: center; justify-content: center;
+      color: var(--white); font-size: 0.85rem; font-weight: 700;
+      transition: all var(--transition);
+    }
+    .social-icon:hover { background: var(--aws-orange); color: var(--aws-dark); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 1.5rem; text-align: center;
+      font-size: 0.85rem; color: var(--mid-gray);
+    }
+    .footer-bottom strong { color: var(--aws-orange); }
+
+    /* ========== OFFICIAL PRINT DOCUMENT (JEE-style, single A4 page) ========== */
+    #printDocument { display: none; }
+
+    .official-doc {
+      position: relative; font-family: Tahoma, Verdana, sans-serif;
+      color: #000; background: #fff; font-size: 8pt; line-height: 1.3;
+    }
+    .official-doc .doc-watermark-layer {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .official-doc .doc-watermark {
+      position: absolute; font-size: 2rem; font-weight: 800; color: rgba(35, 47, 62, 0.045);
+      white-space: nowrap; transform: rotate(-35deg); letter-spacing: 0.12em;
+    }
+    .official-doc .doc-body { position: relative; z-index: 1; padding: 0; }
+
+    .doc-top-bar {
+      display: grid; grid-template-columns: 18mm 1fr 18mm; align-items: center; gap: 3mm;
+      border: 2px solid #000; padding: 2.5mm 3mm; margin-bottom: 2mm;
+    }
+    .doc-logo { width: 16mm; height: auto; max-height: 14mm; object-fit: contain; display: block; margin: 0 auto; }
+    .doc-top-center { text-align: center; }
+    .doc-top-center h1 { font-size: 10pt; font-weight: 800; color: #000; margin: 0 0 1mm; text-transform: uppercase; letter-spacing: 0.04em; }
+    .doc-top-center h2 { font-size: 8.5pt; font-weight: 700; color: #232F3E; margin: 0 0 1mm; }
+    .doc-top-center p { font-size: 7pt; color: #333; margin: 0; }
+
+    .doc-meta-strip {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0;
+      border: 1.5px solid #000; margin-bottom: 2mm; font-size: 7pt;
+    }
+    .doc-meta-cell { padding: 1.5mm 2.5mm; border-right: 1px solid #000; }
+    .doc-meta-cell:last-child { border-right: none; }
+    .doc-meta-cell strong { display: block; font-size: 6.5pt; text-transform: uppercase; color: #444; margin-bottom: 0.5mm; }
+
+    .doc-title-bar {
+      background: #232F3E; color: #fff; text-align: center;
+      padding: 1.5mm 2mm; font-size: 8pt; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2mm;
+      border: 1.5px solid #000;
+    }
+
+    .doc-section { margin-bottom: 2mm; page-break-inside: avoid; }
+    .doc-section-title {
+      font-size: 7.5pt; font-weight: 800; color: #fff; background: #232F3E;
+      padding: 1mm 2mm; border: 1px solid #000; border-bottom: none;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .doc-table { width: 100%; border-collapse: collapse; font-size: 7pt; table-layout: fixed; }
+    .doc-table td, .doc-table th {
+      padding: 1mm 2mm; border: 1px solid #000; vertical-align: top;
+      word-wrap: break-word; overflow-wrap: anywhere;
+    }
+    .doc-table th, .doc-table td.label {
+      width: 22%; font-weight: 700; background: #F2F3F3; color: #000; text-align: left;
+    }
+
+    .doc-q-table { width: 100%; border-collapse: collapse; font-size: 6.8pt; table-layout: fixed; }
+    .doc-q-table th, .doc-q-table td { border: 1px solid #000; padding: 1mm 1.5mm; vertical-align: top; }
+    .doc-q-table th { background: #F2F3F3; font-weight: 700; text-align: center; width: 6%; }
+    .doc-q-table .q-label { width: 30%; font-weight: 700; font-size: 6.8pt; }
+    .doc-q-table .q-answer {
+      width: 64%; text-align: justify; line-height: 1.35;
+      word-wrap: break-word; overflow-wrap: anywhere;
+    }
+
+    .doc-footer {
+      margin-top: 2mm; padding-top: 1.5mm; border-top: 1.5px solid #000;
+      text-align: center; font-size: 6.5pt; color: #333;
+    }
+    .doc-footer strong { color: #000; }
+
+    .doc-note-box {
+      border: 1px dashed #666; padding: 1.5mm 2mm; font-size: 6.5pt;
+      margin-top: 2mm; text-align: center; color: #444;
+    }
+
+    /* ========== PRINT STYLES ========== */
+    @media print {
+      @page { size: A4 portrait; margin: 5mm 7mm; }
+
+      html, body { width: 210mm; height: 297mm; margin: 0; padding: 0; background: white !important; }
+
+      body > *:not(#printDocument) { display: none !important; }
+
+      #printDocument {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+
+      .official-doc {
+        width: 100%; max-height: 287mm; overflow: hidden;
+        page-break-inside: avoid; page-break-after: avoid;
+      }
+      .official-doc .doc-watermark-layer { position: fixed; }
+      .doc-section, .doc-q-table tr { page-break-inside: avoid; }
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      :root { --header-h: 64px; }
+      .header-titles h1 { font-size: 0.72rem; }
+      .header-titles p { font-size: 0.62rem; }
+      .header-logo { height: 32px; }
+      .nav-toggle { display: block; }
+      .main-nav { transform: translateY(-100%); opacity: 0; pointer-events: none; transition: all var(--transition); }
+      .main-nav.open { transform: translateY(0); opacity: 1; pointer-events: all; }
+      .nav-inner { flex-direction: column; padding: 0.5rem 1rem; }
+      .nav-link { padding: 0.75rem 1rem; border-bottom: none; border-left: 3px solid transparent; }
+      .nav-link.active { border-left-color: var(--aws-orange); border-bottom-color: transparent; }
+      .form-row { grid-template-columns: 1fr; }
+      .step-indicators { gap: 0.25rem; }
+      .step-indicator span.label-text { display: none; }
+      .review-label { min-width: 120px; }
+      .wizard-nav { flex-direction: column; }
+      .wizard-nav .btn { width: 100%; }
+      .modal-actions { flex-direction: column; }
+    }
+
+    @media (max-width: 480px) {
+      .role-grid { grid-template-columns: 1fr 1fr; }
+      .hero { min-height: 340px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== HEADER ========== -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a href="#home" class="header-brand" aria-label="AWS Student Builder Group Home">
+        <img src="assets/aws-logo.png" alt="AWS Student Builder Logo" class="header-logo" width="120" height="44">
+        <div class="header-titles">
+          <h1>AWS Student Builder Group</h1>
+          <p>Kalasalingam Academy of Research and Education</p>
+        </div>
+        <img src="assets/kare-logo.png.png" alt="KARE Logo" class="header-logo" width="120" height="44">
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="main-nav" id="mainNav" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="#home" class="nav-link active" data-section="home">Home</a>
+      <a href="#application" class="nav-link" data-section="application">Application</a>
+      <a href="#guidelines" class="nav-link" data-section="guidelines">Guidelines</a>
+      <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+    </div>
+  </nav>
+
+  <main id="mainContent">
+    <!-- ========== WELCOME SECTION ========== -->
+    <section id="home" class="hero" aria-label="Welcome">
+      <div class="hero-content">
+        <h2>AWS Student Builder Group Recruitment Portal</h2>
+        <p>Empowering Future Cloud Leaders.</p>
+        <a href="#application" class="btn btn-primary" id="applyNowBtn">Apply Now</a>
+      </div>
+    </section>
+
+    <!-- ========== APPLICATION WIZARD ========== -->
+    <section id="application" class="section-block" aria-label="Application Form">
+      <div class="container">
+        <h2 class="section-title">Core Team Application</h2>
+        <p class="section-subtitle">Complete all steps to submit your Core Team application to the AWS Student Builder Group at KARE.</p>
+
+        <div class="wizard-wrapper">
+          <!-- Progress Bar -->
+          <div class="progress-bar-container" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="5" aria-label="Application progress" id="progressContainer">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+
+          <!-- Step Indicators -->
+          <div class="step-indicators" id="stepIndicators">
+            <div class="step-indicator active" data-step="1"><div class="step-dot">1</div><span class="label-text">Personal</span></div>
+            <div class="step-indicator" data-step="2"><div class="step-dot">2</div><span class="label-text">Role</span></div>
+            <div class="step-indicator" data-step="3"><div class="step-dot">3</div><span class="label-text">Questions</span></div>
+            <div class="step-indicator" data-step="4"><div class="step-dot">4</div><span class="label-text">Review</span></div>
+            <div class="step-indicator" data-step="5"><div class="step-dot">5</div><span class="label-text">Done</span></div>
+          </div>
+
+          <!-- Formspree-ready form wrapper -->
+          <form id="applicationForm" action="https://formspree.io/f/xjgnyrkl" method="POST" enctype="multipart/form-data" novalidate>
+            <!-- Hidden fields for Formspree -->
+            <input type="hidden" name="application_id" id="hiddenAppId" value="">
+            <input type="hidden" name="submission_date" id="hiddenSubDate" value="">
+            <input type="hidden" name="submission_time" id="hiddenSubTime" value="">
+            <input type="hidden" name="role_code" id="hiddenRoleCode" value="">
+            <input type="hidden" name="role_name" id="hiddenRoleName" value="">
+            <input type="hidden" name="full_email" id="hiddenFullEmail" value="">
+            <input type="hidden" name="email" id="hiddenEmail" value="">
+            <input type="hidden" name="message" id="hiddenMessage" value="">
+
+            <!-- STEP 1: Personal Details -->
+            <div class="wizard-step active glass-card" id="step1" data-step="1" role="tabpanel" aria-labelledby="step1-label">
+              <h3 id="step1-label" class="section-title" style="font-size:1.25rem;text-align:left;margin-bottom:1.5rem;">Step 1: Personal Details</h3>
+
+              <div class="form-group">
+                <label for="fullName" class="form-label required">Full Name</label>
+                <input type="text" id="fullName" name="full_name" class="form-input" placeholder="ENTER YOUR FULL NAME" autocomplete="name" aria-required="true" maxlength="100">
+                <span class="error-msg" id="fullNameError" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regNumber" class="form-label required">Register Number</label>
+                <input type="text" id="regNumber" name="register_number" class="form-input" placeholder="Numbers only" inputmode="numeric" aria-required="true" maxlength="11">
+                <span class="error-msg" id="regNumberError" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="emailReg" class="form-label required">Email</label>
+                <div class="input-group">
+                  <input type="text" id="emailReg" name="email_prefix" class="form-input has-suffix" placeholder="Register Number" inputmode="numeric" aria-label="Register number for email" aria-required="true" maxlength="11">
+                  <span class="input-suffix" aria-hidden="true">@klu.ac.in</span>
+                </div>
+                <span class="error-msg" id="emailError" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="phone" class="form-label required">Phone Number</label>
+                <div class="input-group">
+                  <span class="input-prefix locked" aria-hidden="true">+91</span>
+                  <input type="tel" id="phone" name="phone" class="form-input" placeholder="10 digit mobile number" inputmode="numeric" aria-required="true" maxlength="10">
+                </div>
+                <span class="error-msg" id="phoneError" role="alert"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="department" class="form-label required">Department</label>
+                  <select id="department" name="department" class="form-select" aria-required="true">
+                    <option value="">Select Department</option>
+                    <option value="Computer Science and Engineering">Computer Science and Engineering</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Electronics and Communication Engineering">Electronics and Communication Engineering</option>
+                    <option value="Electrical and Electronics Engineering">Electrical and Electronics Engineering</option>
+                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                    <option value="Biotechnology">Biotechnology</option>
+                    <option value="Artificial Intelligence and Data Science">Artificial Intelligence and Data Science</option>
+                    <option value="Cyber Security">Cyber Security</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <span class="error-msg" id="departmentError" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="year" class="form-label required">Year</label>
+                  <select id="year" name="year" class="form-select" aria-required="true">
+                    <option value="">Select Year</option>
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                    <option value="4th Year">4th Year</option>
+                  </select>
+                  <span class="error-msg" id="yearError" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="linkedin" class="form-label required">LinkedIn Profile</label>
+                  <input type="url" id="linkedin" name="linkedin" class="form-input" placeholder="https://linkedin.com/in/yourprofile" aria-required="true">
+                  <span class="error-msg" id="linkedinError" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="github" class="form-label required">GitHub Profile</label>
+                  <input type="url" id="github" name="github" class="form-input" placeholder="https://github.com/yourusername" aria-required="true">
+                  <span class="error-msg" id="githubError" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="resume" class="form-label required">Resume Upload (PDF, max 5 MB)</label>
+                <div class="file-upload-wrapper" id="resumeDropZone" tabindex="0" role="button" aria-label="Upload resume PDF">
+                  <p>Drag &amp; drop your resume here, or click to browse</p>
+                  <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.5rem;">PDF only &bull; Maximum 5 MB</p>
+                  <input type="file" id="resume" name="resume" accept=".pdf,application/pdf" class="sr-only" aria-required="true">
+                  <p class="file-name" id="resumeFileName"></p>
+                </div>
+                <span class="error-msg" id="resumeError" role="alert"></span>
+              </div>
+            </div>
+
+            <!-- STEP 2: Role Selection -->
+            <div class="wizard-step glass-card" id="step2" data-step="2" role="tabpanel" aria-labelledby="step2-label">
+              <h3 id="step2-label" class="section-title" style="font-size:1.25rem;text-align:left;margin-bottom:0.5rem;">Step 2: Role Selection</h3>
+              <p style="color:var(--text-muted);margin-bottom:1.5rem;font-size:0.9rem;">Select one role that best matches your interests and skills.</p>
+
+              <div class="role-grid" id="roleGrid" role="radiogroup" aria-label="Select a role">
+                <div class="role-card" tabindex="0" role="radio" aria-checked="false" data-role="Cloud Team" data-code="CT">
+                  <span class="role-check" aria-hidden="true">&#10003;</span>
+                  <div class="role-icon">CT</div>
+                  <h4>Cloud Team</h4>
+                  <p>AWS cloud architecture &amp; solutions</p>
+                </div>
+                <div class="role-card" tabindex="0" role="radio" aria-checked="false" data-role="Technical Team" data-code="TT">
+                  <span class="role-check" aria-hidden="true">&#10003;</span>
+                  <div class="role-icon">TT</div>
+                  <h4>Technical Team</h4>
+                  <p>Development &amp; technical projects</p>
+                </div>
+                <div class="role-card" tabindex="0" role="radio" aria-checked="false" data-role="Design Team" data-code="DT">
+                  <span class="role-check" aria-hidden="true">&#10003;</span>
+                  <div class="role-icon">DT</div>
+                  <h4>Design Team</h4>
+                  <p>UI/UX &amp; visual design</p>
+                </div>
+                <div class="role-card" tabindex="0" role="radio" aria-checked="false" data-role="Content Team" data-code="CN">
+                  <span class="role-check" aria-hidden="true">&#10003;</span>
+                  <div class="role-icon">CN</div>
+                  <h4>Content Team</h4>
+                  <p>Blogs, docs &amp; technical writing</p>
+                </div>
+                <div class="role-card" tabindex="0" role="radio" aria-checked="false" data-role="Marketing & PR" data-code="MP">
+                  <span class="role-check" aria-hidden="true">&#10003;</span>
+                  <div class="role-icon">MP</div>
+                  <h4>Marketing &amp; PR</h4>
+                  <p>Outreach &amp; brand promotion</p>
+                </div>
+                <div class="role-card" tabindex="0" role="radio" aria-checked="false" data-role="Media Team" data-code="MD">
+                  <span class="role-check" aria-hidden="true">&#10003;</span>
+                  <div class="role-icon">MD</div>
+                  <h4>Media Team</h4>
+                  <p>Photography &amp; videography</p>
+                </div>
+                <div class="role-card" tabindex="0" role="radio" aria-checked="false" data-role="Operations Team" data-code="OP">
+                  <span class="role-check" aria-hidden="true">&#10003;</span>
+                  <div class="role-icon">OP</div>
+                  <h4>Operations Team</h4>
+                  <p>Logistics &amp; club operations</p>
+                </div>
+                <div class="role-card" tabindex="0" role="radio" aria-checked="false" data-role="Event Management" data-code="EM">
+                  <span class="role-check" aria-hidden="true">&#10003;</span>
+                  <div class="role-icon">EM</div>
+                  <h4>Event Management</h4>
+                  <p>Workshops &amp; event planning</p>
+                </div>
+              </div>
+              <span class="error-msg" id="roleError" role="alert"></span>
+            </div>
+
+            <!-- STEP 3: Questionnaire -->
+            <div class="wizard-step glass-card" id="step3" data-step="3" role="tabpanel" aria-labelledby="step3-label">
+              <h3 id="step3-label" class="section-title" style="font-size:1.25rem;text-align:left;margin-bottom:1.5rem;">Step 3: Questionnaire</h3>
+
+              <div class="form-group">
+                <label for="q1" class="form-label required">Why do you want to join the AWS Student Builder Group?</label>
+                <textarea id="q1" name="q_why_join" class="form-textarea" rows="4" aria-required="true" minlength="60" maxlength="500"></textarea>
+                <div class="char-counter" id="q1Counter">0 / 500 (min 60)</div>
+                <span class="error-msg" id="q1Error" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="q2" class="form-label required">Have you heard about the AWS Student Builder Group before? If yes, how?</label>
+                <textarea id="q2" name="q_heard_before" class="form-textarea" rows="4" aria-required="true" minlength="60" maxlength="500"></textarea>
+                <div class="char-counter" id="q2Counter">0 / 500 (min 60)</div>
+                <span class="error-msg" id="q2Error" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="q3" class="form-label required">Why are you applying for this specific role?</label>
+                <textarea id="q3" name="q_why_role" class="form-textarea" rows="4" aria-required="true" minlength="60" maxlength="1000"></textarea>
+                <div class="char-counter" id="q3Counter">0 / 500 (min 60)</div>
+                <span class="error-msg" id="q3Error" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="q4" class="form-label required">Tell us about your technical skills, certifications, projects or achievements.</label>
+                <textarea id="q4" name="q_skills" class="form-textarea" rows="4" aria-required="true" minlength="60" maxlength="500"></textarea>
+                <div class="char-counter" id="q4Counter">0 / 500 (min 60)</div>
+                <span class="error-msg" id="q4Error" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="q5" class="form-label required">What value can you bring to the AWS Student Builder Group?</label>
+                <textarea id="q5" name="q_value" class="form-textarea" rows="4" aria-required="true" minlength="60" maxlength="500"></textarea>
+                <div class="char-counter" id="q5Counter">0 / 500 (min 60)</div>
+                <span class="error-msg" id="q5Error" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="q6" class="form-label required">Anything else you would like us to know?</label>
+                <textarea id="q6" name="q_anything_else" class="form-textarea" rows="4" aria-required="true" minlength="60" maxlength="500"></textarea>
+                <div class="char-counter" id="q6Counter">0 / 500 (min 60)</div>
+                <span class="error-msg" id="q6Error" role="alert"></span>
+              </div>
+            </div>
+
+            <!-- STEP 4: Review -->
+            <div class="wizard-step glass-card" id="step4" data-step="4" role="tabpanel" aria-labelledby="step4-label">
+              <h3 id="step4-label" class="section-title" style="font-size:1.25rem;text-align:left;margin-bottom:1.5rem;">Step 4: Review Your Application</h3>
+              <p style="color:var(--text-muted);margin-bottom:1.5rem;font-size:0.9rem;">Please verify all details before submitting your application.</p>
+              <div id="reviewContent"></div>
+              <div class="wizard-nav" style="margin-top:2rem;">
+                <button type="button" class="btn btn-outline" id="editBtn">Edit Application</button>
+                <button type="button" class="btn btn-primary" id="confirmBtn">Confirm Submission</button>
+              </div>
+            </div>
+
+            <!-- STEP 5: Success -->
+            <div class="wizard-step glass-card" id="step5" data-step="5" role="tabpanel" aria-labelledby="step5-label">
+              <div class="success-card" id="successContent">
+                <div class="checkmark-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><polyline class="checkmark-path" points="4,12 10,18 20,6"/></svg>
+                </div>
+                <h3 id="step5-label">Application Submitted Successfully</h3>
+                <div class="success-detail" id="successDetails"></div>
+                <div class="success-actions">
+                  <button type="button" class="btn btn-outline" id="printBtn">Print Application</button>
+                  <button type="button" class="btn btn-primary" id="homeBtn">Return Home</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wizard Navigation (Steps 1-3) -->
+            <div class="wizard-nav no-print" id="wizardNav">
+              <button type="button" class="btn btn-outline" id="prevBtn" disabled>Previous</button>
+              <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== GUIDELINES ========== -->
+    <section id="guidelines" class="section-block alt" aria-label="Application Guidelines">
+      <div class="container-wide">
+        <h2 class="section-title">Application Guidelines</h2>
+        <p class="section-subtitle">Please read the following guidelines before submitting your application.</p>
+        <div class="info-grid">
+          <div class="info-card">
+            <h3>Eligibility</h3>
+            <ul>
+              <li>Must be a current student at KARE</li>
+              <li>Passion for cloud computing and AWS</li>
+              <li>Commitment to club activities</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Application Process</h3>
+            <ul>
+              <li>Complete all 4 steps of the application wizard</li>
+              <li>Provide valid LinkedIn and GitHub profile URLs</li>
+              <li>Upload a PDF resume (max 5 MB)</li>
+              <li>Answer all questionnaire fields thoughtfully</li>
+              <li>Review before final submission</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Selection Criteria</h3>
+            <ul>
+              <li>Technical skills and project experience</li>
+              <li>Passion for AWS and cloud technologies</li>
+              <li>Communication and teamwork abilities</li>
+              <li>Alignment with selected role</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Important Notes</h3>
+            <ul>
+              <li>Applications cannot be edited after submission</li>
+              <li>You will receive a unique Application ID</li>
+              <li>Shortlisted candidates will be contacted via email</li>
+              <li>Keep your Application ID for reference</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== CONTACT ========== -->
+    <section id="contact" class="section-block" aria-label="Contact Information">
+      <div class="container">
+        <h2 class="section-title">Contact Us</h2>
+        <p class="section-subtitle">Have questions? Reach out to the AWS Student Builder Group at KARE.</p>
+        <div class="glass-card" style="max-width:600px;margin:0 auto;">
+          <ul class="contact-list">
+            <li><strong>Email:</strong> <a href="mailto:awscloudclub@klu.ac.in">awscloudclub@klu.ac.in</a></li>
+            <!-- <li><strong>Contact:</strong> K Varshitha - <a href="tel:+919390446827">9390446827</a></li> -->
+            <!-- <li><strong>Institution:</strong> Kalasalingam Academy of Research and Education</li>
+            <li><strong>Location:</strong> Krishnankoil, Tamil Nadu, India</li>
+            <li><strong>Group:</strong> AWS Student Builder Group – KARE</li> -->
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Official Print Document (only visible when printing) -->
+  <div id="printDocument" aria-hidden="true"></div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Confirm Submission</h3>
+      <p>Once submitted you cannot edit this application. Are you sure you want to proceed?</p>
+      <p class="error-msg" id="modalError" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="modalCancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modalSubmit">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>About</h4>
+          <p style="color:var(--mid-gray);font-size:0.9rem;">The AWS Student Builder Group at KARE empowers students to learn, build, and innovate with Amazon Web Services cloud technologies.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#application">Application</a></li>
+            <li><a href="#guidelines">Guidelines</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <div class="social-icons">
+            <a href="#" class="social-icon" aria-label="LinkedIn">in</a>
+            <a href="#" class="social-icon" aria-label="Instagram">ig</a>
+            <a href="#" class="social-icon" aria-label="Twitter">X</a>
+            <a href="#" class="social-icon" aria-label="GitHub">GH</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 AWS Student Builder Group – KARE. All rights reserved.</p>
+        <p>Designed &amp; Developed by <strong>KARE AWS Student Builder Team</strong></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================================
+       AWS Student Builder Group – KARE Recruitment Portal
+       Modular Vanilla JavaScript Application Logic
+       ============================================================ */
+
+    (function () {
+      'use strict';
+
+      /* ========== CONSTANTS ========== */
+      const ACADEMIC_YEAR = '2627';
+      const ID_PREFIX = 'KASG';
+      const STORAGE_KEY = 'kasg_app_counters';
+      const MIN_CHARS = 60;
+      const MAX_CHARS = 500;
+      const MAX_RESUME_SIZE = 5 * 1024 * 1024; // 5 MB
+      const TOTAL_STEPS = 5;
+
+      const QUESTIONS = [
+        { id: 'q1', label: 'Why do you want to join the AWS Student Builder Group?' },
+        { id: 'q2', label: 'Have you heard about the AWS Student Builder Group before? If yes, how?' },
+        { id: 'q3', label: 'Why are you applying for this specific role?' },
+        { id: 'q4', label: 'Tell us about your technical skills, certifications, projects or achievements.' },
+        { id: 'q5', label: 'What value can you bring to the AWS Student Builder Group?' },
+        { id: 'q6', label: 'Anything else you would like us to know?' }
+      ];
+
+      /* ========== STATE ========== */
+      let currentStep = 1;
+      let selectedRole = null;
+      let selectedRoleCode = null;
+      let resumeFile = null;
+      let applicationId = null;
+      let submissionData = {};
+
+      /* ========== DOM REFERENCES ========== */
+      const form = document.getElementById('applicationForm');
+      const progressBar = document.getElementById('progressBar');
+      const progressContainer = document.getElementById('progressContainer');
+      const stepIndicators = document.querySelectorAll('.step-indicator');
+      const wizardSteps = document.querySelectorAll('.wizard-step');
+      const wizardNav = document.getElementById('wizardNav');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const confirmModal = document.getElementById('confirmModal');
+      const navToggle = document.getElementById('navToggle');
+      const mainNav = document.getElementById('mainNav');
+      const navLinks = document.querySelectorAll('.nav-link');
+      const roleCards = document.querySelectorAll('.role-card');
+
+      /* ========== UTILITY FUNCTIONS ========== */
+
+      /** Trim and collapse multiple spaces */
+      function sanitizeText(value) {
+        return value.replace(/\s+/g, ' ').trim();
+      }
+
+      /** Show error message on a field */
+      function showError(fieldId, errorId, message) {
+        const field = document.getElementById(fieldId);
+        const error = document.getElementById(errorId);
+        if (field) field.classList.add('error');
+        if (error) { error.textContent = message; error.classList.add('visible'); }
+        return false;
+      }
+
+      /** Clear error on a field */
+      function clearError(fieldId, errorId) {
+        const field = document.getElementById(fieldId);
+        const error = document.getElementById(errorId);
+        if (field) field.classList.remove('error');
+        if (error) { error.textContent = ''; error.classList.remove('visible'); }
+      }
+
+      /** Format date as DD/MM/YYYY */
+      function formatDate(d) {
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return dd + '/' + mm + '/' + yyyy;
+      }
+
+      /** Format time as HH:MM:SS AM/PM */
+      function formatTime(d) {
+        return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      }
+
+      /** Generate Application ID using localStorage counter */
+      function generateApplicationId(roleCode) {
+        let counters = {};
+        try {
+          counters = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        } catch (e) {
+          counters = {};
+        }
+        const key = ACADEMIC_YEAR + '_' + roleCode;
+        counters[key] = (counters[key] || 0) + 1;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(counters));
+        const num = String(counters[key]).padStart(4, '0');
+        return ID_PREFIX + '-' + ACADEMIC_YEAR + '-' + roleCode + '-' + num;
+      }
+
+      /** Update progress bar and step indicators */
+      function updateProgress() {
+        const pct = (currentStep / TOTAL_STEPS) * 100;
+        progressBar.style.width = pct + '%';
+        progressContainer.setAttribute('aria-valuenow', currentStep);
+
+        stepIndicators.forEach(function (ind) {
+          const step = parseInt(ind.dataset.step, 10);
+          ind.classList.remove('active', 'completed');
+          if (step === currentStep) ind.classList.add('active');
+          else if (step < currentStep) ind.classList.add('completed');
+        });
+      }
+
+      /** Show a specific wizard step */
+      function goToStep(step) {
+        if (step < 1 || step > TOTAL_STEPS) return;
+        currentStep = step;
+        wizardSteps.forEach(function (s) {
+          s.classList.toggle('active', parseInt(s.dataset.step, 10) === step);
+        });
+        wizardNav.style.display = (step >= 4) ? 'none' : 'flex';
+        prevBtn.disabled = step <= 1;
+        nextBtn.textContent = step === 3 ? 'Review Application' : 'Next';
+        updateProgress();
+        if (step === 4) buildReview();
+        if (step === 5) wizardNav.style.display = 'none';
+
+        const activeStep = document.getElementById('step' + step);
+        if (activeStep) {
+          const heading = activeStep.querySelector('h3');
+          if (heading) heading.focus({ preventScroll: true });
+        }
+      }
+
+      /** Get full email from register number input */
+      function getFullEmail(regNo) {
+        return regNo + '@klu.ac.in';
+      }
+
+      /** Collect all form data into an object */
+      function collectFormData() {
+        const regNo = document.getElementById('regNumber').value.trim();
+        const emailReg = document.getElementById('emailReg').value.trim();
+        return {
+          fullName: document.getElementById('fullName').value.trim(),
+          registerNumber: regNo,
+          email: getFullEmail(emailReg || regNo),
+          phone: '+91' + document.getElementById('phone').value.trim(),
+          department: document.getElementById('department').value,
+          year: document.getElementById('year').value,
+          linkedin: document.getElementById('linkedin').value.trim(),
+          github: document.getElementById('github').value.trim(),
+          resumeName: resumeFile ? resumeFile.name : 'Not uploaded',
+          role: selectedRole,
+          roleCode: selectedRoleCode,
+          questions: QUESTIONS.map(function (q) {
+            return { label: q.label, answer: sanitizeText(document.getElementById(q.id).value) };
+          })
+        };
+      }
+
+      /* ========== VALIDATION FUNCTIONS ========== */
+
+      function validateFullName() {
+        const val = document.getElementById('fullName').value.trim();
+        if (!val) return showError('fullName', 'fullNameError', 'Full name is required.');
+        if (val.length < 3) return showError('fullName', 'fullNameError', 'Name must be at least 3 characters.');
+        if (!/^[A-Z\s.']+$/.test(val)) return showError('fullName', 'fullNameError', 'Name must contain only letters and spaces.');
+        clearError('fullName', 'fullNameError');
+        return true;
+      }
+
+      function validateRegNumber() {
+        const val = document.getElementById('regNumber').value.trim();
+        if (!val) return showError('regNumber', 'regNumberError', 'Register number is required.');
+        if (!/^\d+$/.test(val)) return showError('regNumber', 'regNumberError', 'Register number must contain numbers only.');
+        if (val.length < 6 || val.length > 11) return showError('regNumber', 'regNumberError', 'Register number must be vaild.');
+        clearError('regNumber', 'regNumberError');
+        return true;
+      }
+
+      function validateEmail() {
+        const val = document.getElementById('emailReg').value.trim();
+        if (!val) return showError('emailReg', 'emailError', 'Register number for email is required.');
+        if (!/^\d+$/.test(val)) return showError('emailReg', 'emailError', 'Enter numbers only for the email prefix.');
+        if (val.length < 6 || val.length > 11) return showError('emailReg', 'emailError', 'Register number must be vaild.');
+        clearError('emailReg', 'emailError');
+        return true;
+      }
+
+      function validatePhone() {
+        const val = document.getElementById('phone').value.trim();
+        if (!val) return showError('phone', 'phoneError', 'Phone number is required.');
+        if (!/^\d{10}$/.test(val)) return showError('phone', 'phoneError', 'Enter exactly 10 digits.');
+        if (!/^[6-9]/.test(val)) return showError('phone', 'phoneError', 'Phone number must start with 6, 7, 8, or 9.');
+        clearError('phone', 'phoneError');
+        return true;
+      }
+
+      function validateDepartment() {
+        const val = document.getElementById('department').value;
+        if (!val) return showError('department', 'departmentError', 'Please select a department.');
+        clearError('department', 'departmentError');
+        return true;
+      }
+
+      function validateYear() {
+        const val = document.getElementById('year').value;
+        if (!val) return showError('year', 'yearError', 'Please select your year.');
+        clearError('year', 'yearError');
+        return true;
+      }
+
+      function validateResume() {
+        if (!resumeFile) {
+          document.getElementById('resumeDropZone').classList.add('error');
+          return showError('resume', 'resumeError', 'Resume upload is mandatory (PDF, max 5 MB).');
+        }
+        document.getElementById('resumeDropZone').classList.remove('error');
+        clearError('resume', 'resumeError');
+        return true;
+      }
+
+      function validateStep1() {
+        return validateFullName() && validateRegNumber() && validateEmail()
+          && validatePhone() && validateDepartment() && validateYear()
+          && validateMandatoryURL('linkedin', 'linkedinError', 'LinkedIn profile')
+          && validateMandatoryURL('github', 'githubError', 'GitHub profile')
+          && validateResume();
+      }
+
+      function validateMandatoryURL(fieldId, errorId, label) {
+        const val = document.getElementById(fieldId).value.trim();
+        if (!val) return showError(fieldId, errorId, label + ' is required.');
+        if (!/^https?:\/\/.+/i.test(val)) {
+          return showError(fieldId, errorId, 'Enter a valid URL starting with http:// or https://');
+        }
+        clearError(fieldId, errorId);
+        return true;
+      }
+
+      function validateStep2() {
+        if (!selectedRole) {
+          const err = document.getElementById('roleError');
+          err.textContent = 'Please select a role.';
+          err.classList.add('visible');
+          return false;
+        }
+        document.getElementById('roleError').classList.remove('visible');
+        return true;
+      }
+
+      function validateQuestion(qId, errorId) {
+        const val = sanitizeText(document.getElementById(qId).value);
+        if (!val) return showError(qId, errorId, 'This field is required.');
+        if (val.length < MIN_CHARS) return showError(qId, errorId, 'Minimum ' + MIN_CHARS + ' characters required (' + val.length + ' entered).');
+        if (val.length > MAX_CHARS) return showError(qId, errorId, 'Maximum ' + MAX_CHARS + ' characters allowed.');
+        clearError(qId, errorId);
+        return true;
+      }
+
+      function validateStep3() {
+        return QUESTIONS.every(function (q) {
+          return validateQuestion(q.id, q.id + 'Error');
+        });
+      }
+
+      function validateCurrentStep() {
+        switch (currentStep) {
+          case 1: return validateStep1();
+          case 2: return validateStep2();
+          case 3: return validateStep3();
+          default: return true;
+        }
+      }
+
+      /* ========== REVIEW & SUBMISSION ========== */
+
+      function buildReview() {
+        const data = collectFormData();
+        let html = '';
+
+        html += '<div class="review-section"><h4>Personal Details</h4>';
+        html += reviewRow('Full Name', data.fullName);
+        html += reviewRow('Register Number', data.registerNumber);
+        html += reviewRow('Email', data.email);
+        html += reviewRow('Phone', data.phone);
+        html += reviewRow('Department', data.department);
+        html += reviewRow('Year', data.year);
+        html += reviewRow('LinkedIn', data.linkedin);
+        html += reviewRow('GitHub', data.github);
+        html += reviewRow('Resume', data.resumeName);
+        html += '</div>';
+
+        html += '<div class="review-section"><h4>Selected Role</h4>';
+        html += reviewRow('Role', data.role + ' (' + data.roleCode + ')');
+        html += '</div>';
+
+        html += '<div class="review-section"><h4>Questionnaire</h4>';
+        data.questions.forEach(function (q) {
+          html += '<div class="review-question"><strong>' + escapeHtml(q.label) + '</strong><p>' + escapeHtml(q.answer) + '</p></div>';
+        });
+        html += '</div>';
+
+        document.getElementById('reviewContent').innerHTML = html;
+      }
+
+      function reviewRow(label, value) {
+        return '<div class="review-row"><span class="review-label">' + escapeHtml(label) + '</span><span class="review-value">' + escapeHtml(value) + '</span></div>';
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function submitApplication() {
+        const submitBtn = document.getElementById('modalSubmit');
+        const modalError = document.getElementById('modalError');
+        modalError.textContent = '';
+        modalError.classList.remove('visible');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        applicationId = generateApplicationId(selectedRoleCode);
+        const now = new Date();
+        const dateStr = formatDate(now);
+        const timeStr = formatTime(now);
+        submissionData = collectFormData();
+        submissionData.applicationId = applicationId;
+        submissionData.submissionDate = dateStr;
+        submissionData.submissionTime = timeStr;
+
+        document.getElementById('hiddenAppId').value = applicationId;
+        document.getElementById('hiddenSubDate').value = dateStr;
+        document.getElementById('hiddenSubTime').value = timeStr;
+        document.getElementById('hiddenRoleCode').value = selectedRoleCode;
+        document.getElementById('hiddenRoleName').value = selectedRole;
+        document.getElementById('hiddenFullEmail').value = submissionData.email;
+        document.getElementById('hiddenEmail').value = submissionData.email;
+        document.getElementById('hiddenMessage').value = buildFormspreeMessage(submissionData);
+
+        submitApplicationData().then(function (result) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit';
+
+          if (!result.ok) {
+            modalError.textContent = result.error || 'Submission failed. Please try again.';
+            modalError.classList.add('visible');
+            return;
+          }
+
+          buildPrintContent();
+
+          document.getElementById('successDetails').innerHTML =
+            '<p><strong>Applicant Name:</strong> ' + escapeHtml(submissionData.fullName) + '</p>' +
+            '<p><strong>Application ID:</strong> ' + escapeHtml(applicationId) + '</p>' +
+            '<p><strong>Date:</strong> ' + escapeHtml(dateStr) + '</p>' +
+            '<p><strong>Time:</strong> ' + escapeHtml(timeStr) + '</p>' +
+            '<p style="margin-top:0.75rem;font-size:0.9rem;color:var(--text-muted);">Please save your Application ID. You may print this application for your records.</p>';
+
+          confirmModal.classList.remove('open');
+          goToStep(5);
+          document.getElementById('application').scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+
+      /** Plain-text summary for Formspree inbox */
+      function buildFormspreeMessage(data) {
+        let msg = 'AWS SBG Core Team Application\n';
+        msg += 'Application ID: ' + data.applicationId + '\n';
+        msg += 'Name: ' + data.fullName + '\n';
+        msg += 'Register No: ' + data.registerNumber + '\n';
+        msg += 'Email: ' + data.email + '\n';
+        msg += 'Phone: ' + data.phone + '\n';
+        msg += 'Department: ' + data.department + '\n';
+        msg += 'Year: ' + data.year + '\n';
+        msg += 'Role: ' + data.role + ' (' + data.roleCode + ')\n';
+        msg += 'LinkedIn: ' + data.linkedin + '\n';
+        msg += 'GitHub: ' + data.github + '\n';
+        msg += 'Submitted: ' + data.submissionDate + ' ' + data.submissionTime + '\n\n';
+        data.questions.forEach(function (q, i) {
+          msg += 'Q' + (i + 1) + ': ' + q.label + '\n' + q.answer + '\n\n';
+        });
+        return msg;
+      }
+
+      /** Build complete FormData payload for Formspree */
+      function buildFormspreePayload() {
+        const formData = new FormData(form);
+
+        formData.set('email', submissionData.email);
+        formData.set('full_email', submissionData.email);
+        formData.set('application_id', submissionData.applicationId);
+        formData.set('submission_date', submissionData.submissionDate);
+        formData.set('submission_time', submissionData.submissionTime);
+        formData.set('full_name', submissionData.fullName);
+        formData.set('register_number', submissionData.registerNumber);
+        formData.set('phone', submissionData.phone);
+        formData.set('department', submissionData.department);
+        formData.set('year', submissionData.year);
+        formData.set('linkedin', submissionData.linkedin);
+        formData.set('github', submissionData.github);
+        formData.set('role_code', submissionData.roleCode);
+        formData.set('role_name', submissionData.role);
+        formData.set('message', buildFormspreeMessage(submissionData));
+
+        QUESTIONS.forEach(function (q) {
+          formData.set(form.querySelector('#' + q.id).name, sanitizeText(document.getElementById(q.id).value));
+        });
+
+        if (resumeFile) {
+          formData.set('resume', resumeFile, resumeFile.name);
+        }
+
+        return formData;
+      }
+
+      /** Send application data to Formspree and return result */
+      function submitApplicationData() {
+        const endpoint = form.action;
+        if (!endpoint || endpoint.indexOf('formspree.io') === -1) {
+          return Promise.resolve({ ok: false, error: 'Formspree endpoint is not configured.' });
+        }
+
+        return fetch(endpoint, {
+          method: 'POST',
+          body: buildFormspreePayload(),
+          headers: { 'Accept': 'application/json' }
+        }).then(function (response) {
+          return response.json().then(function (data) {
+            if (response.ok) return { ok: true };
+            const errMsg = (data && data.error) ? data.error : 'Formspree rejected the submission (HTTP ' + response.status + ').';
+            return { ok: false, error: errMsg };
+          }).catch(function () {
+            if (response.ok) return { ok: true };
+            return { ok: false, error: 'Submission failed (HTTP ' + response.status + '). Check your connection and try again.' };
+          });
+        }).catch(function () {
+          return { ok: false, error: 'Could not reach Formspree. Deploy the site over HTTPS (GitHub Pages) and try again.' };
+        });
+      }
+
+      /** Build official print document with reg-no watermark */
+      function buildWatermarkHTML(regNo) {
+        let marks = '';
+        const text = escapeHtml(regNo);
+        for (let row = 0; row < 5; row++) {
+          for (let col = 0; col < 2; col++) {
+            marks += '<span class="doc-watermark" style="left:' + (col * 48 + 2) + '%;top:' + (row * 20 - 2) + '%;">' + text + '</span>';
+          }
+        }
+        return '<div class="doc-watermark-layer" aria-hidden="true">' + marks + '</div>';
+      }
+
+      function printTableRow(label, value) {
+        return '<tr><td class="label">' + escapeHtml(label) + '</td><td colspan="3">' + escapeHtml(value) + '</td></tr>';
+      }
+
+      function printTableRowPair(label1, val1, label2, val2) {
+        return '<tr><td class="label">' + escapeHtml(label1) + '</td><td>' + escapeHtml(val1) +
+          '</td><td class="label">' + escapeHtml(label2) + '</td><td>' + escapeHtml(val2) + '</td></tr>';
+      }
+
+      function buildPrintContent() {
+        const data = submissionData;
+        const ay = '20' + ACADEMIC_YEAR.substring(0, 2) + '–20' + ACADEMIC_YEAR.substring(2);
+        let html = '<div class="official-doc">';
+        html += buildWatermarkHTML(data.registerNumber);
+        html += '<div class="doc-body">';
+
+        html += '<div class="doc-top-bar">';
+        html += '<img src="assets/aws-logo.png" alt="AWS Logo" class="doc-logo">';
+        html += '<div class="doc-top-center">';
+        html += '<h1>Kalasalingam Academy of Research and Education</h1>';
+        html += '<h2>AWS Student Builder Group — Core Team Application</h2>';
+        html += '<p>Academic Year ' + ay + ' | Official Recruitment Record</p>';
+        html += '</div>';
+        html += '<img src="assets/kare-logo.png.png" alt="KARE Logo" class="doc-logo">';
+        html += '</div>';
+
+        html += '<div class="doc-meta-strip">';
+        html += '<div class="doc-meta-cell"><strong>Application ID</strong>' + escapeHtml(data.applicationId) + '</div>';
+        html += '<div class="doc-meta-cell"><strong>Register Number</strong>' + escapeHtml(data.registerNumber) + '</div>';
+        html += '<div class="doc-meta-cell"><strong>Submission Date &amp; Time</strong>' + escapeHtml(data.submissionDate) + ' | ' + escapeHtml(data.submissionTime) + '</div>';
+        html += '</div>';
+
+        html += '<div class="doc-title-bar">Core Team Membership Application Form</div>';
+
+        html += '<div class="doc-section"><div class="doc-section-title">Part I — Applicant Information</div>';
+        html += '<table class="doc-table">';
+        html += printTableRowPair('Full Name', data.fullName, 'Register Number', data.registerNumber);
+        html += printTableRowPair('Email Address', data.email, 'Phone Number', data.phone);
+        html += printTableRowPair('Department', data.department, 'Year of Study', data.year);
+        html += printTableRowPair('LinkedIn Profile', data.linkedin, 'GitHub Profile', data.github);
+        html += printTableRow('Resume Submitted', data.resumeName);
+        html += '</table></div>';
+
+        html += '<div class="doc-section"><div class="doc-section-title">Part II — Role Applied For</div>';
+        html += '<table class="doc-table">';
+        html += printTableRowPair('Selected Role', data.role, 'Role Code', data.roleCode);
+        html += '</table></div>';
+
+        html += '<div class="doc-section"><div class="doc-section-title">Part III — Questionnaire</div>';
+        html += '<table class="doc-q-table"><thead><tr><th>Sl.</th><th class="q-label">Question</th><th class="q-answer">Answer</th></tr></thead><tbody>';
+        data.questions.forEach(function (q, i) {
+          html += '<tr><th>' + (i + 1) + '</th><td class="q-label">' + escapeHtml(q.label) + '</td><td class="q-answer">' + escapeHtml(q.answer) + '</td></tr>';
+        });
+        html += '</tbody></table></div>';
+
+        html += '<div class="doc-note-box">This is a system-generated official record. Status: <strong>SUBMITTED</strong> | Application for AWS Student Builder Group Core Team — KARE</div>';
+
+        html += '<div class="doc-footer">';
+        html += '<p>Submitted on <strong>' + escapeHtml(data.submissionDate) + '</strong> at <strong>' + escapeHtml(data.submissionTime) + '</strong>';
+        if (data.printedDate) {
+          html += ' | Printed on <strong>' + escapeHtml(data.printedDate) + '</strong> at <strong>' + escapeHtml(data.printedTime) + '</strong>';
+        }
+        html += '</p>';
+        html += '<p>Designed &amp; Developed by <strong>KARE AWS Student Builder Team</strong></p>';
+        html += '</div>';
+
+        html += '</div></div>';
+        document.getElementById('printDocument').innerHTML = html;
+      }
+
+      /* ========== EVENT HANDLERS & INITIALIZATION ========== */
+
+      /** Auto-uppercase full name while typing */
+      document.getElementById('fullName').addEventListener('input', function (e) {
+        const pos = e.target.selectionStart;
+        e.target.value = e.target.value.toUpperCase();
+        e.target.setSelectionRange(pos, pos);
+        validateFullName();
+      });
+
+      /** Register number: numbers only */
+      document.getElementById('regNumber').addEventListener('input', function (e) {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11);
+        document.getElementById('emailReg').value = e.target.value;
+        validateRegNumber();
+        validateEmail();
+      });
+
+      /** Email register number: numbers only, sync with reg number field */
+      document.getElementById('emailReg').addEventListener('input', function (e) {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11);
+        validateEmail();
+      });
+
+      /** Phone: 10 digits only */
+      document.getElementById('phone').addEventListener('input', function (e) {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+        validatePhone();
+      });
+
+      /** LinkedIn & GitHub validation on input */
+      document.getElementById('linkedin').addEventListener('input', function () {
+        validateMandatoryURL('linkedin', 'linkedinError', 'LinkedIn profile');
+      });
+      document.getElementById('github').addEventListener('input', function () {
+        validateMandatoryURL('github', 'githubError', 'GitHub profile');
+      });
+
+      /** Character counters for questionnaire */
+      QUESTIONS.forEach(function (q) {
+        const textarea = document.getElementById(q.id);
+        const counter = document.getElementById(q.id + 'Counter');
+        textarea.addEventListener('input', function () {
+          const len = sanitizeText(textarea.value).length;
+          counter.textContent = len + ' / ' + MAX_CHARS + ' (min ' + MIN_CHARS + ')';
+          counter.classList.remove('warning', 'error');
+          if (len > 0 && len < MIN_CHARS) counter.classList.add('warning');
+          if (len > MAX_CHARS) counter.classList.add('error');
+          validateQuestion(q.id, q.id + 'Error');
+        });
+      });
+
+      /** Resume upload handling */
+      const resumeInput = document.getElementById('resume');
+      const resumeDropZone = document.getElementById('resumeDropZone');
+
+      function handleResumeFile(file) {
+        if (!file) return;
+        if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+          resumeFile = null;
+          document.getElementById('resumeFileName').textContent = '';
+          showError('resume', 'resumeError', 'Only PDF files are allowed.');
+          return;
+        }
+        if (file.size > MAX_RESUME_SIZE) {
+          resumeFile = null;
+          document.getElementById('resumeFileName').textContent = '';
+          showError('resume', 'resumeError', 'File size exceeds 5 MB limit.');
+          return;
+        }
+        resumeFile = file;
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          resumeInput.files = dt.files;
+        } catch (e) { /* FormData will attach file manually on submit */ }
+        document.getElementById('resumeFileName').textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+        resumeDropZone.classList.remove('error');
+        clearError('resume', 'resumeError');
+      }
+
+      resumeInput.addEventListener('change', function () {
+        handleResumeFile(resumeInput.files[0]);
+      });
+
+      resumeDropZone.addEventListener('click', function () { resumeInput.click(); });
+      resumeDropZone.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resumeInput.click(); }
+      });
+      resumeDropZone.addEventListener('dragover', function (e) {
+        e.preventDefault(); resumeDropZone.classList.add('dragover');
+      });
+      resumeDropZone.addEventListener('dragleave', function () {
+        resumeDropZone.classList.remove('dragover');
+      });
+      resumeDropZone.addEventListener('drop', function (e) {
+        e.preventDefault(); resumeDropZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) handleResumeFile(e.dataTransfer.files[0]);
+      });
+
+      /** Role card selection */
+      roleCards.forEach(function (card) {
+        function selectCard() {
+          roleCards.forEach(function (c) {
+            c.classList.remove('selected');
+            c.setAttribute('aria-checked', 'false');
+          });
+          card.classList.add('selected');
+          card.setAttribute('aria-checked', 'true');
+          selectedRole = card.dataset.role;
+          selectedRoleCode = card.dataset.code;
+          document.getElementById('roleError').classList.remove('visible');
+        }
+        card.addEventListener('click', selectCard);
+        card.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCard(); }
+        });
+      });
+
+      /** Wizard navigation */
+      nextBtn.addEventListener('click', function () {
+        if (!validateCurrentStep()) return;
+        if (currentStep < 3) goToStep(currentStep + 1);
+        else if (currentStep === 3) goToStep(4);
+      });
+
+      prevBtn.addEventListener('click', function () {
+        if (currentStep > 1) goToStep(currentStep - 1);
+      });
+
+      document.getElementById('editBtn').addEventListener('click', function () {
+        goToStep(1);
+      });
+
+      document.getElementById('confirmBtn').addEventListener('click', function () {
+        document.getElementById('modalError').textContent = '';
+        document.getElementById('modalError').classList.remove('visible');
+        confirmModal.classList.add('open');
+        document.getElementById('modalCancel').focus();
+      });
+
+      document.getElementById('modalCancel').addEventListener('click', function () {
+        confirmModal.classList.remove('open');
+      });
+
+      document.getElementById('modalSubmit').addEventListener('click', function () {
+        submitApplication();
+      });
+
+      confirmModal.addEventListener('click', function (e) {
+        if (e.target === confirmModal) confirmModal.classList.remove('open');
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && confirmModal.classList.contains('open')) {
+          confirmModal.classList.remove('open');
+        }
+      });
+
+      document.getElementById('printBtn').addEventListener('click', function () {
+        if (submissionData && submissionData.applicationId) {
+          const now = new Date();
+          submissionData.printedDate = formatDate(now);
+          submissionData.printedTime = formatTime(now);
+          buildPrintContent();
+        }
+        window.print();
+      });
+
+      document.getElementById('homeBtn').addEventListener('click', function () {
+        window.location.hash = 'home';
+        document.getElementById('home').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      /** Smooth scroll & nav highlighting */
+      document.getElementById('applyNowBtn').addEventListener('click', function (e) {
+        e.preventDefault();
+        document.getElementById('application').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      navLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+          mainNav.classList.remove('open');
+          navToggle.setAttribute('aria-expanded', 'false');
+          navLinks.forEach(function (l) { l.classList.remove('active'); });
+          link.classList.add('active');
+        });
+      });
+
+      navToggle.addEventListener('click', function () {
+        const open = mainNav.classList.toggle('open');
+        navToggle.setAttribute('aria-expanded', open);
+      });
+
+      /** Intersection observer for nav active state */
+      var sections = document.querySelectorAll('section[id]');
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            navLinks.forEach(function (link) {
+              link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+            });
+          }
+        });
+      }, { rootMargin: '-40% 0px -40% 0px' });
+      sections.forEach(function (s) { observer.observe(s); });
+
+      /** Select change validation */
+      ['department', 'year'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', function () {
+          if (id === 'department') validateDepartment();
+          else validateYear();
+        });
+      });
+
+      /** Initialize */
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
