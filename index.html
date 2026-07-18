@@ -518,7 +518,7 @@
       display: grid; grid-template-columns: 18mm 1fr 18mm; align-items: center; gap: 3mm;
       border: 2px solid #000; padding: 2.5mm 3mm; margin-bottom: 2mm;
     }
-    .doc-logo { width: 16mm; height: auto; max-height: 14mm; object-fit: contain; display: block; margin: 0 auto; }
+    .doc-logo { width: 19mm; height: auto; max-height: 20mm; object-fit: contain; display: block; margin: 0 auto; }
     .doc-top-center { text-align: center; }
     .doc-top-center h1 { font-size: 10pt; font-weight: 800; color: #000; margin: 0 0 1mm; text-transform: uppercase; letter-spacing: 0.04em; }
     .doc-top-center h2 { font-size: 8.5pt; font-weight: 700; color: #232F3E; margin: 0 0 1mm; }
@@ -683,17 +683,8 @@
             <div class="step-indicator" data-step="5"><div class="step-dot">5</div><span class="label-text">Done</span></div>
           </div>
 
-          <!-- Formspree-ready form wrapper -->
-          <form id="applicationForm" action="https://formspree.io/f/xjgnyrkl" method="POST" enctype="multipart/form-data" novalidate>
-            <!-- Hidden fields for Formspree -->
-            <input type="hidden" name="application_id" id="hiddenAppId" value="">
-            <input type="hidden" name="submission_date" id="hiddenSubDate" value="">
-            <input type="hidden" name="submission_time" id="hiddenSubTime" value="">
-            <input type="hidden" name="role_code" id="hiddenRoleCode" value="">
-            <input type="hidden" name="role_name" id="hiddenRoleName" value="">
-            <input type="hidden" name="full_email" id="hiddenFullEmail" value="">
-            <input type="hidden" name="email" id="hiddenEmail" value="">
-            <input type="hidden" name="message" id="hiddenMessage" value="">
+          <!-- Application form — submits to Google Sheets via Apps Script (no Google branding on this page) -->
+          <form id="applicationForm" novalidate>
 
             <!-- STEP 1: Personal Details -->
             <div class="wizard-step active glass-card" id="step1" data-step="1" role="tabpanel" aria-labelledby="step1-label">
@@ -774,14 +765,12 @@
               </div>
 
               <div class="form-group">
-                <label for="resume" class="form-label required">Resume Upload (PDF, max 5 MB)</label>
-                <div class="file-upload-wrapper" id="resumeDropZone" tabindex="0" role="button" aria-label="Upload resume PDF">
-                  <p>Drag &amp; drop your resume here, or click to browse</p>
-                  <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.5rem;">PDF only &bull; Maximum 5 MB</p>
-                  <input type="file" id="resume" name="resume" accept=".pdf,application/pdf" class="sr-only" aria-required="true">
-                  <p class="file-name" id="resumeFileName"></p>
-                </div>
-                <span class="error-msg" id="resumeError" role="alert"></span>
+                <label for="resumeDrive" class="form-label required">Resume — Google Drive Link</label>
+                <input type="url" id="resumeDrive" name="resume_drive_link" class="form-input" placeholder="https://drive.google.com/file/d/..." aria-required="true">
+                <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.5rem;line-height:1.5;">
+                  Upload your PDF to Google Drive → Share → <strong>Anyone with the link</strong> → Copy link and paste above.
+                </p>
+                <span class="error-msg" id="resumeDriveError" role="alert"></span>
               </div>
             </div>
 
@@ -945,7 +934,7 @@
             <ul>
               <li>Complete all 4 steps of the application wizard</li>
               <li>Provide valid LinkedIn and GitHub profile URLs</li>
-              <li>Upload a PDF resume (max 5 MB)</li>
+              <li>Provide a public Google Drive link to your PDF resume</li>
               <li>Answer all questionnaire fields thoughtfully</li>
               <li>Review before final submission</li>
             </ul>
@@ -1055,8 +1044,10 @@
       const STORAGE_KEY = 'kasg_app_counters';
       const MIN_CHARS = 60;
       const MAX_CHARS = 500;
-      const MAX_RESUME_SIZE = 5 * 1024 * 1024; // 5 MB
       const TOTAL_STEPS = 5;
+
+      /* Replace with your deployed Google Apps Script Web App URL (see google-apps-script.gs) */
+      const GOOGLE_SCRIPT_URL = 'https://script.google.com/a/macros/klu.ac.in/s/AKfycbw9BjRE-6RUovsdZLI4V5b9nxu-zrmp5pZ4C5Kska3C6CSjMwJ1npX6Y35J2n1yZgrJ0g/exec';
 
       const QUESTIONS = [
         { id: 'q1', label: 'Why do you want to join the AWS Student Builder Group?' },
@@ -1071,7 +1062,6 @@
       let currentStep = 1;
       let selectedRole = null;
       let selectedRoleCode = null;
-      let resumeFile = null;
       let applicationId = null;
       let submissionData = {};
 
@@ -1195,7 +1185,7 @@
           year: document.getElementById('year').value,
           linkedin: document.getElementById('linkedin').value.trim(),
           github: document.getElementById('github').value.trim(),
-          resumeName: resumeFile ? resumeFile.name : 'Not uploaded',
+          resumeDriveLink: document.getElementById('resumeDrive').value.trim(),
           role: selectedRole,
           roleCode: selectedRoleCode,
           questions: QUESTIONS.map(function (q) {
@@ -1256,13 +1246,16 @@
         return true;
       }
 
-      function validateResume() {
-        if (!resumeFile) {
-          document.getElementById('resumeDropZone').classList.add('error');
-          return showError('resume', 'resumeError', 'Resume upload is mandatory (PDF, max 5 MB).');
+      function validateResumeDriveLink() {
+        const val = document.getElementById('resumeDrive').value.trim();
+        if (!val) return showError('resumeDrive', 'resumeDriveError', 'Google Drive resume link is required.');
+        if (!/^https?:\/\/.+/i.test(val)) {
+          return showError('resumeDrive', 'resumeDriveError', 'Enter a valid URL starting with https://');
         }
-        document.getElementById('resumeDropZone').classList.remove('error');
-        clearError('resume', 'resumeError');
+        if (!/(drive\.google\.com|docs\.google\.com)/i.test(val)) {
+          return showError('resumeDrive', 'resumeDriveError', 'Link must be a Google Drive or Google Docs URL.');
+        }
+        clearError('resumeDrive', 'resumeDriveError');
         return true;
       }
 
@@ -1271,7 +1264,7 @@
           && validatePhone() && validateDepartment() && validateYear()
           && validateMandatoryURL('linkedin', 'linkedinError', 'LinkedIn profile')
           && validateMandatoryURL('github', 'githubError', 'GitHub profile')
-          && validateResume();
+          && validateResumeDriveLink();
       }
 
       function validateMandatoryURL(fieldId, errorId, label) {
@@ -1334,7 +1327,7 @@
         html += reviewRow('Year', data.year);
         html += reviewRow('LinkedIn', data.linkedin);
         html += reviewRow('GitHub', data.github);
-        html += reviewRow('Resume', data.resumeName);
+        html += reviewRow('Resume (Google Drive)', data.resumeDriveLink);
         html += '</div>';
 
         html += '<div class="review-section"><h4>Selected Role</h4>';
@@ -1377,16 +1370,7 @@
         submissionData.submissionDate = dateStr;
         submissionData.submissionTime = timeStr;
 
-        document.getElementById('hiddenAppId').value = applicationId;
-        document.getElementById('hiddenSubDate').value = dateStr;
-        document.getElementById('hiddenSubTime').value = timeStr;
-        document.getElementById('hiddenRoleCode').value = selectedRoleCode;
-        document.getElementById('hiddenRoleName').value = selectedRole;
-        document.getElementById('hiddenFullEmail').value = submissionData.email;
-        document.getElementById('hiddenEmail').value = submissionData.email;
-        document.getElementById('hiddenMessage').value = buildFormspreeMessage(submissionData);
-
-        submitApplicationData().then(function (result) {
+        submitToGoogleSheet().then(function (result) {
           submitBtn.disabled = false;
           submitBtn.textContent = 'Submit';
 
@@ -1403,7 +1387,7 @@
             '<p><strong>Application ID:</strong> ' + escapeHtml(applicationId) + '</p>' +
             '<p><strong>Date:</strong> ' + escapeHtml(dateStr) + '</p>' +
             '<p><strong>Time:</strong> ' + escapeHtml(timeStr) + '</p>' +
-            '<p style="margin-top:0.75rem;font-size:0.9rem;color:var(--text-muted);">Please save your Application ID. You may print this application for your records.</p>';
+            '<p style="margin-top:0.75rem;font-size:0.9rem;color:var(--text-muted);">Your application has been saved. Please keep your Application ID for reference.</p>';
 
           confirmModal.classList.remove('open');
           goToStep(5);
@@ -1411,79 +1395,115 @@
         });
       }
 
-      /** Plain-text summary for Formspree inbox */
-      function buildFormspreeMessage(data) {
-        let msg = 'AWS SBG Core Team Application\n';
-        msg += 'Application ID: ' + data.applicationId + '\n';
-        msg += 'Name: ' + data.fullName + '\n';
-        msg += 'Register No: ' + data.registerNumber + '\n';
-        msg += 'Email: ' + data.email + '\n';
-        msg += 'Phone: ' + data.phone + '\n';
-        msg += 'Department: ' + data.department + '\n';
-        msg += 'Year: ' + data.year + '\n';
-        msg += 'Role: ' + data.role + ' (' + data.roleCode + ')\n';
-        msg += 'LinkedIn: ' + data.linkedin + '\n';
-        msg += 'GitHub: ' + data.github + '\n';
-        msg += 'Submitted: ' + data.submissionDate + ' ' + data.submissionTime + '\n\n';
-        data.questions.forEach(function (q, i) {
-          msg += 'Q' + (i + 1) + ': ' + q.label + '\n' + q.answer + '\n\n';
+      /** Build JSON payload for Google Sheets (via Apps Script) */
+      function buildSheetPayload() {
+        const payload = {
+          application_id: submissionData.applicationId,
+          submission_date: submissionData.submissionDate,
+          submission_time: submissionData.submissionTime,
+          full_name: submissionData.fullName,
+          register_number: submissionData.registerNumber,
+          email: submissionData.email,
+          phone: submissionData.phone,
+          department: submissionData.department,
+          year: submissionData.year,
+          linkedin: submissionData.linkedin,
+          github: submissionData.github,
+          resume_drive_link: submissionData.resumeDriveLink,
+          role_name: submissionData.role,
+          role_code: submissionData.roleCode
+        };
+        QUESTIONS.forEach(function (q, i) {
+          payload['q' + (i + 1)] = submissionData.questions[i].answer;
         });
-        return msg;
+        return payload;
       }
 
-      /** Build complete FormData payload for Formspree */
-      function buildFormspreePayload() {
-        const formData = new FormData(form);
-
-        formData.set('email', submissionData.email);
-        formData.set('full_email', submissionData.email);
-        formData.set('application_id', submissionData.applicationId);
-        formData.set('submission_date', submissionData.submissionDate);
-        formData.set('submission_time', submissionData.submissionTime);
-        formData.set('full_name', submissionData.fullName);
-        formData.set('register_number', submissionData.registerNumber);
-        formData.set('phone', submissionData.phone);
-        formData.set('department', submissionData.department);
-        formData.set('year', submissionData.year);
-        formData.set('linkedin', submissionData.linkedin);
-        formData.set('github', submissionData.github);
-        formData.set('role_code', submissionData.roleCode);
-        formData.set('role_name', submissionData.role);
-        formData.set('message', buildFormspreeMessage(submissionData));
-
-        QUESTIONS.forEach(function (q) {
-          formData.set(form.querySelector('#' + q.id).name, sanitizeText(document.getElementById(q.id).value));
+      /** Parse Apps Script response text */
+      function parseGoogleScriptResponse(response) {
+        return response.text().then(function (text) {
+          if (text.indexOf('accounts.google.com') !== -1 || text.indexOf('Sign in') !== -1) {
+            return {
+              ok: false,
+              error: 'Apps Script requires sign-in. Deploy → Web app → set Who has access to Anyone → create a NEW deployment version.'
+            };
+          }
+          try {
+            var data = JSON.parse(text);
+            if (data.ok) return { ok: true };
+            return { ok: false, error: data.error || 'Google Sheet rejected the submission.' };
+          } catch (e) {
+            if (response.ok || text.indexOf('"ok":true') !== -1) return { ok: true };
+            return { ok: false, error: 'Unexpected server response. Redeploy Apps Script and update the URL in index.html.' };
+          }
         });
-
-        if (resumeFile) {
-          formData.set('resume', resumeFile, resumeFile.name);
-        }
-
-        return formData;
       }
 
-      /** Send application data to Formspree and return result */
-      function submitApplicationData() {
-        const endpoint = form.action;
-        if (!endpoint || endpoint.indexOf('formspree.io') === -1) {
-          return Promise.resolve({ ok: false, error: 'Formspree endpoint is not configured.' });
-        }
-
-        return fetch(endpoint, {
+      /** POST using form encoding (avoids CORS preflight issues with Apps Script) */
+      function postToGoogleScript(payloadStr) {
+        return fetch(GOOGLE_SCRIPT_URL, {
           method: 'POST',
-          body: buildFormspreePayload(),
-          headers: { 'Accept': 'application/json' }
-        }).then(function (response) {
-          return response.json().then(function (data) {
-            if (response.ok) return { ok: true };
-            const errMsg = (data && data.error) ? data.error : 'Formspree rejected the submission (HTTP ' + response.status + ').';
-            return { ok: false, error: errMsg };
-          }).catch(function () {
-            if (response.ok) return { ok: true };
-            return { ok: false, error: 'Submission failed (HTTP ' + response.status + '). Check your connection and try again.' };
+          redirect: 'follow',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: 'payload=' + encodeURIComponent(payloadStr)
+        }).then(parseGoogleScriptResponse);
+      }
+
+      /** Fallback: hidden iframe form POST (works when fetch is blocked) */
+      function postViaHiddenIframe(payloadStr) {
+        return new Promise(function (resolve) {
+          var iframe = document.getElementById('gsheetSubmitFrame');
+          if (!iframe) {
+            iframe = document.createElement('iframe');
+            iframe.id = 'gsheetSubmitFrame';
+            iframe.name = 'gsheetSubmitFrame';
+            iframe.title = 'Submission frame';
+            iframe.style.cssText = 'display:none;width:0;height:0;border:0';
+            document.body.appendChild(iframe);
+          }
+          var form = document.createElement('form');
+          form.method = 'POST';
+          form.action = GOOGLE_SCRIPT_URL;
+          form.target = 'gsheetSubmitFrame';
+          form.style.display = 'none';
+          var input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'payload';
+          input.value = payloadStr;
+          form.appendChild(input);
+          document.body.appendChild(form);
+          var finished = false;
+          function finish(result) {
+            if (finished) return;
+            finished = true;
+            if (form.parentNode) form.parentNode.removeChild(form);
+            resolve(result);
+          }
+          iframe.onload = function () { finish({ ok: true }); };
+          setTimeout(function () {
+            finish({ ok: false, error: 'Submission timed out. Redeploy Apps Script with Anyone access.' });
+          }, 12000);
+          form.submit();
+        });
+      }
+
+      /** Send application data to Google Sheet via Apps Script Web App */
+      function submitToGoogleSheet() {
+        if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf('script.google.com') === -1) {
+          return Promise.resolve({
+            ok: false,
+            error: 'Google Sheets endpoint is not configured. Paste your Apps Script Web App URL in index.html.'
           });
+        }
+
+        var payloadStr = JSON.stringify(buildSheetPayload());
+
+        return postToGoogleScript(payloadStr).then(function (result) {
+          if (result.ok) return result;
+          /* Try iframe fallback if fetch returned an error */
+          return postViaHiddenIframe(payloadStr);
         }).catch(function () {
-          return { ok: false, error: 'Could not reach Formspree. Deploy the site over HTTPS (GitHub Pages) and try again.' };
+          return postViaHiddenIframe(payloadStr);
         });
       }
 
@@ -1539,7 +1559,7 @@
         html += printTableRowPair('Email Address', data.email, 'Phone Number', data.phone);
         html += printTableRowPair('Department', data.department, 'Year of Study', data.year);
         html += printTableRowPair('LinkedIn Profile', data.linkedin, 'GitHub Profile', data.github);
-        html += printTableRow('Resume Submitted', data.resumeName);
+        html += printTableRow('Resume (Google Drive)', data.resumeDriveLink);
         html += '</table></div>';
 
         html += '<div class="doc-section"><div class="doc-section-title">Part II — Role Applied For</div>';
@@ -1606,6 +1626,9 @@
       document.getElementById('github').addEventListener('input', function () {
         validateMandatoryURL('github', 'githubError', 'GitHub profile');
       });
+      document.getElementById('resumeDrive').addEventListener('input', function () {
+        validateResumeDriveLink();
+      });
 
       /** Character counters for questionnaire */
       QUESTIONS.forEach(function (q) {
@@ -1619,54 +1642,6 @@
           if (len > MAX_CHARS) counter.classList.add('error');
           validateQuestion(q.id, q.id + 'Error');
         });
-      });
-
-      /** Resume upload handling */
-      const resumeInput = document.getElementById('resume');
-      const resumeDropZone = document.getElementById('resumeDropZone');
-
-      function handleResumeFile(file) {
-        if (!file) return;
-        if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-          resumeFile = null;
-          document.getElementById('resumeFileName').textContent = '';
-          showError('resume', 'resumeError', 'Only PDF files are allowed.');
-          return;
-        }
-        if (file.size > MAX_RESUME_SIZE) {
-          resumeFile = null;
-          document.getElementById('resumeFileName').textContent = '';
-          showError('resume', 'resumeError', 'File size exceeds 5 MB limit.');
-          return;
-        }
-        resumeFile = file;
-        try {
-          const dt = new DataTransfer();
-          dt.items.add(file);
-          resumeInput.files = dt.files;
-        } catch (e) { /* FormData will attach file manually on submit */ }
-        document.getElementById('resumeFileName').textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
-        resumeDropZone.classList.remove('error');
-        clearError('resume', 'resumeError');
-      }
-
-      resumeInput.addEventListener('change', function () {
-        handleResumeFile(resumeInput.files[0]);
-      });
-
-      resumeDropZone.addEventListener('click', function () { resumeInput.click(); });
-      resumeDropZone.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resumeInput.click(); }
-      });
-      resumeDropZone.addEventListener('dragover', function (e) {
-        e.preventDefault(); resumeDropZone.classList.add('dragover');
-      });
-      resumeDropZone.addEventListener('dragleave', function () {
-        resumeDropZone.classList.remove('dragover');
-      });
-      resumeDropZone.addEventListener('drop', function (e) {
-        e.preventDefault(); resumeDropZone.classList.remove('dragover');
-        if (e.dataTransfer.files.length) handleResumeFile(e.dataTransfer.files[0]);
       });
 
       /** Role card selection */
